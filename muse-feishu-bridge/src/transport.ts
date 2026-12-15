@@ -279,7 +279,11 @@ export class FeishuTransport {
     };
 
     const allowed = this.config.allowedOpenIds;
-    if (this.config.reactEmoji && msg.senderOpenId && (!allowed?.length || allowed.includes(msg.senderOpenId))) {
+    const isPeer = Boolean(
+      (msg.senderOpenId && this.config.peerBotOpenIds?.includes(msg.senderOpenId)) ||
+      (msg.senderAppId && this.config.peerBotAppIds?.includes(msg.senderAppId)),
+    );
+    if (this.config.reactEmoji && msg.senderOpenId && (!allowed?.length || allowed.includes(msg.senderOpenId) || isPeer)) {
       void this.addReaction(msg.messageId, this.config.reactEmoji);
     }
     debugLog("feishu.message.dispatch", { messageId: msg.messageId });

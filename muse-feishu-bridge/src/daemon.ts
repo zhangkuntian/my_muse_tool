@@ -138,6 +138,12 @@ async function main(): Promise<void> {
       reactionsPath: paths.reactions,
       ...(cfg.classicCardFallback !== undefined ? { classicCardFallback: cfg.classicCardFallback } : {}),
       ...(cfg.allowedOpenIds ? { allowedOpenIds: cfg.allowedOpenIds } : {}),
+      ...(cfg.peerBots?.length
+        ? {
+            peerBotOpenIds: cfg.peerBots.map((p) => p.openId).filter((x): x is string => Boolean(x)),
+            peerBotAppIds: cfg.peerBots.map((p) => p.appId).filter((x): x is string => Boolean(x)),
+          }
+        : {}),
       ...(cfg.proxy ? { proxy: cfg.proxy } : {}),
     },
     async (msg) => {

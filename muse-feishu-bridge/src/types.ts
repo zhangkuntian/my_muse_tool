@@ -17,6 +17,9 @@ export type FeishuConfig = {
   classicCardFallback?: boolean;
   /** 白名单 open_id：reactEmoji 只给名单内发送者的消息加。 */
   allowedOpenIds?: string[];
+  /** 协作机器人 open_id / app_id：它们 @ 本机器人交接任务时也加思考表情。 */
+  peerBotOpenIds?: string[];
+  peerBotAppIds?: string[];
 };
 
 export type FeishuMessage = {
