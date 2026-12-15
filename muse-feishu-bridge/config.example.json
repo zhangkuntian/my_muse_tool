@@ -1,0 +1,14 @@
+{
+  "allowedOpenIds": ["ou_xxx"],
+  "ownerOpenId": "ou_xxx",
+  "replyTimeoutMin": 20,
+  "groupPolicy": "off",
+  "replyStyle": "classic",
+  "streamReplies": false,
+  "reactEmoji": "THINKING",
+  "classicCardFallback": false,
+  "ackDelaySec": 0,
+  "backfillMinutes": 1440,
+  "proxy": "auto",
+  "dedupSameTextSeconds": 0
+}
