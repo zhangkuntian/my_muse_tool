@@ -45,9 +45,19 @@ export function extractMentions(raw: unknown, excludeOpenId?: string): MentionRe
   return out;
 }
 
-/** 消息是否 @ 了 openId */
+/** 是否 @所有人（飞书 @所有人 的 mention id 为 "all"，或 key 为 @_all） */
+export function mentionsAll(raw: unknown): boolean {
+  if (!Array.isArray(raw)) return false;
+  return (raw as { key?: unknown; name?: unknown; id?: { open_id?: unknown } }[]).some(
+    (m) => m?.id?.open_id === "all" || m?.key === "@_all" || m?.name === "所有人",
+  );
+}
+
+/** 消息是否 @ 了 openId（@所有人 也算叫到） */
 export function mentionsOpenId(raw: unknown, openId: string | undefined): boolean {
-  if (!openId || !Array.isArray(raw)) return false;
+  if (!Array.isArray(raw)) return false;
+  if (mentionsAll(raw)) return true;
+  if (!openId) return false;
   return (raw as { id?: { open_id?: unknown } }[]).some((m) => m?.id?.open_id === openId);
 }
 

@@ -332,7 +332,12 @@ export class FeishuTransport {
     if (!mentions.length) return false;
     const botOpenId = this.botOpenId;
     if (!botOpenId) return true;
-    return mentions.some((m: any) => m?.id?.open_id === botOpenId || m?.id?.union_id === botOpenId);
+    // @所有人 也算叫到本机器人
+    return mentions.some(
+      (m: any) =>
+        m?.id?.open_id === botOpenId || m?.id?.union_id === botOpenId ||
+        m?.id?.open_id === "all" || m?.key === "@_all" || m?.name === "所有人",
+    );
   }
 
   private async getChatMode(chatId: string, chatType: "p2p" | "group"): Promise<"p2p" | "group" | "topic"> {
