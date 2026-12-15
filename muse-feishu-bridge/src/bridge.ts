@@ -328,6 +328,14 @@ export function createBridge(d: BridgeDeps): Bridge {
     const inChain = r?.hop !== undefined; // 本条是机器人接力来的
     let handoff = res.peerIds.size > 0 || (inChain && others.length > 0);
     let hopNote = "";
+    // 收尾标记：回复带 〔任务完成〕 时强制断链——去掉所有机器人 @（只保留 @主人），不再接力。
+    // 调度员汇总完成时用它明确收尾，防止两个机器人无限互相 @。
+    if (handoff && /〔任务完成〕/.test(p.text || "")) {
+      const drop = new Set([...res.peerIds, ...others.map((x) => x.id)]);
+      targets = targets.filter((x) => !drop.has(x.id));
+      handoff = false;
+      log("daemon.bot_handoff_done_marker", { msgid: p.messageId });
+    }
     if (handoff) {
       const outHop = (r?.hop ?? 0) + 1;
       if (outHop > botMaxHops) {
