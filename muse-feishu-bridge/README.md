@@ -24,7 +24,7 @@
 
 默认是私人单聊（`groupPolicy: "off"`，群消息直接丢弃）。想让机器人进群、被 @ 才回复，按下面做（已实测跑通）：
 
-1. **补群聊权限**：已有应用运行 `npm run onboard -- --update-permissions --group`，扫码确认。`--group` 会在单聊最小集之外多申请三项：`im:message.group_at_msg:readonly`（收群里 @ 机器人的消息）、`im:message.group_at_msg.include_bot:readonly`（收其他机器人 @ 本机器人的消息，多机器人接力要用）、`im:chat:readonly`（读群信息）。新建应用时也可以直接 `npm run onboard -- --name "机器人名" --group`。不加 `--group` 就不申请任何群权限。
+1. **补群聊权限**：已有应用运行 `npm run onboard -- --update-permissions --group`，扫码确认。`--group` 会在单聊最小集之外多申请四项：`im:message.group_at_msg:readonly`（收群里 @ 机器人的消息）、`im:message.group_at_msg.include_bot:readonly`（收其他机器人 @ 本机器人的消息，多机器人接力要用）、`im:message.group_msg`（获取群组中所有消息，敏感权限，群消息离线补拉要用；没开时实时 @ 正常，但机器人离线期间群里 @ 它的消息重启后补不回来，debug.log 里补拉报 400）、`im:chat:readonly`（读群信息）。新建应用时也可以直接 `npm run onboard -- --name "机器人名" --group`。不加 `--group` 就不申请任何群权限。
 2. **改配置**：把 `config.json` 的 `groupPolicy` 改成 `"mention"`。`allowedOpenIds` 就是「能指挥机器人」的名单：只有名单里的人 @ 它才回，其他人 @ 静默丢弃；私聊不受影响。`"open"` 模式是名单成员不 @ 也触发，一般不建议。
 3. **重启 daemon**：改配置后必须真正重启进程才生效。`keepalive.sh --force` 对健康的 daemon 不会重启，要先停掉旧进程（`kill $(cut -d' ' -f1 daemon.pid)`）再运行 `bash keepalive.sh --force`，确认 `bash keepalive.sh --status` 为 healthy。没重启的典型症状：群消息在 debug.log 里是 `feishu.message.ignored_group_off`。
 4. **验证**：建测试群拉机器人进群，名单内成员 @ 它发「你好」应有思考表情和回复；不 @ 的普通消息应无反应；私聊照常。恢复纯私人单聊把 `groupPolicy` 改回 `"off"` 并重启即可（权限留着不影响）。

@@ -36,11 +36,12 @@ export const REQUIRED_SCOPES = [
   "im:resource",
   "cardkit:card:write",
 ];
-/** 群聊模式额外权限：收群里 @ 机器人的消息（含其他机器人 @）+ 读群信息。
+/** 群聊模式额外权限：收群里 @ 机器人的消息（含其他机器人 @）+ 群消息离线补拉（group_msg，敏感权限，没有它离线期间的群 @ 补不回来）+ 读群信息。
  *  私人单聊默认不开；只有显式 --group（建应用或 --update-permissions 补权限）时才申请。 */
 export const GROUP_SCOPES = [
   "im:message.group_at_msg:readonly",
   "im:message.group_at_msg.include_bot:readonly",
+  "im:message.group_msg",
   "im:chat:readonly",
 ];
 export function buildAddons(group = false) {
