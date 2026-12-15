@@ -203,7 +203,7 @@ export function createBridge(d: BridgeDeps): Bridge {
     return c;
   };
   const botMaxPerMinute = Math.max(1, Number(d.config.botMaxPerMinute) || 6);
-  const botMaxHops = Math.max(1, Math.min(10, Number(d.config.botMaxHops) || 3));
+  const botMaxHops = Math.max(1, Math.min(100, Number(d.config.botMaxHops) || 3));
   /** 每个会话最近接收的机器人消息时间戳（限频） */
   const botHits = new Map<string, number[]>();
   /** 正在发送中的"处理中"卡（回复到达时先等它发完，拿到 message_id 再原地更新） */

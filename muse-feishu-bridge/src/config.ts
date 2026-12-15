@@ -63,7 +63,7 @@ export interface BridgeConfig {
   trustAllBots?: boolean;
   /** 同一会话里每分钟最多接收几条机器人发来的消息，默认 6，超出丢弃并记日志 */
   botMaxPerMinute?: number;
-  /** 机器人之间最多接力几手，默认 3；到上限后回复不再 @ 机器人 */
+  /** 机器人之间最多接力几手，默认 3，最大 100；到上限后回复不再 @ 机器人。调度员多轮分配时调大。 */
   botMaxHops?: number;
   /** 下载用户发来的图片/文件的大小上限（MB），默认 20。 */
   maxDownloadMB?: number;
@@ -153,7 +153,7 @@ export function validateConfig(cfg: BridgeConfig): ConfigCheck {
   }
   if (cfg.backfillMinutes !== undefined && !(Number.isFinite(cfg.backfillMinutes) && cfg.backfillMinutes >= 0 && cfg.backfillMinutes <= 1440)) errors.push("backfillMinutes 须为 0–1440 的数字");
   if (cfg.botMaxPerMinute !== undefined && !isPosNum(cfg.botMaxPerMinute)) errors.push("botMaxPerMinute 必须是正数");
-  if (cfg.botMaxHops !== undefined && !(Number.isInteger(cfg.botMaxHops) && cfg.botMaxHops >= 1 && cfg.botMaxHops <= 10)) errors.push("botMaxHops 须为 1–10 的整数");
+  if (cfg.botMaxHops !== undefined && !(Number.isInteger(cfg.botMaxHops) && cfg.botMaxHops >= 1 && cfg.botMaxHops <= 100)) errors.push("botMaxHops 须为 1–100 的整数");
   if (cfg.groupPolicy === "open") warnings.push("groupPolicy=open：群里白名单成员不 @ 机器人也会触发");
   if (cfg.groupPolicy !== undefined && cfg.groupPolicy !== "off") warnings.push("私人单聊模式建议 groupPolicy=off：当前设置会处理群聊消息");
   return { errors, warnings };
