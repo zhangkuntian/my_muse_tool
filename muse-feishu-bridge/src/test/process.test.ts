@@ -309,3 +309,36 @@ test("e2e: 启动时 peerBots 为空 → /ids 卡片点确认 → 写入 config.
   const rep = r.calls("reply").find((c) => c.args.path.message_id === "om_q2");
   assert.match(JSON.parse(rep.args.data.content).text, /<at user_id="ou_peerb">小B<\/at>/);
 });
+
+test("e2e: trustAllBots——未登记机器人 @ 本机器人即入队并能 @ 回它；没 @ 的仍丢弃；自动信任不写回 config.json", { skip: !HAS_PROC, timeout: 30_000 }, async (t) => {
+  const r = await makeRoot({ allowedOpenIds: ["ou_owner"], ackDelaySec: 0, groupPolicy: "mention", replyStyle: "classic", trustAllBots: true });
+  t.after(() => cleanup(r));
+  const a = r.start();
+  await ready(r, a);
+  const botEv = (id: string, mentionSelf: boolean) =>
+    r.event("im.message.receive_v1", {
+      sender: { sender_type: "app", sender_id: { open_id: "ou_stranger", app_id: "cli_stranger" } },
+      message: {
+        message_id: id, chat_id: "oc_g", chat_type: "group", message_type: "text",
+        content: JSON.stringify({ text: mentionSelf ? "@_user_1 干活" : "随便说说" }),
+        mentions: mentionSelf ? [{ key: "@_user_1", name: "本机", id: { open_id: "ou_bot" } }] : [],
+      },
+    });
+  // 没 @ 本机器人：即使 trustAllBots 也不接
+  await botEv("om_t0", false);
+  await new Promise((res) => setTimeout(res, 500));
+  assert.ok(!existsSync(join(r.root, "inbox", "om_t0.json")));
+  // @ 了本机器人：未登记也入队，senderName 先用 open_id 占位
+  await botEv("om_t1", true);
+  await waitFor(() => existsSync(join(r.root, "inbox", "om_t1.json")), 8000);
+  const item = JSON.parse(await readFile(join(r.root, "inbox", "om_t1.json"), "utf8"));
+  assert.equal(item.fromBot, true);
+  assert.equal(item.senderName, "ou_stranger");
+  // 回复用 open_id 就能真正 @ 回它
+  await writeFile(join(r.root, "outbox", "om_t1.json"), JSON.stringify({ messageId: "om_t1", text: "好了", ats: ["ou_stranger"] }));
+  await waitFor(() => existsSync(join(r.root, "sent", "om_t1.json")), 8000);
+  const rep = r.calls("reply").find((c) => c.args.path.message_id === "om_t1");
+  assert.match(JSON.parse(rep.args.data.content).text, /<at user_id="ou_stranger">/);
+  // 自动信任只在内存里，不落盘：重启后靠再次 @ 重新自动登记
+  assert.equal(JSON.parse(readFileSync(join(r.root, "config.json"), "utf8")).peerBots, undefined);
+});
