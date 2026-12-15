@@ -54,6 +54,13 @@ export interface BridgeConfig {
    * name：称呼；appId：对方 App ID（cli_ 开头，用于识别发送者）；openId：对方在本应用里的 open_id（用 /ids 获取，发 @ 用）。
    */
   peerBots?: PeerBot[];
+  /**
+   * 信任所有机器人：true 时，任何机器人在群里 @ 本机器人都会被接收并自动登记为协作机器人，
+   * 不用预先在 peerBots 里互相登记 open_id。仍受「必须 @ 本机器人」、接力手数上限和每分钟限频约束。
+   * 默认 false（只接收 peerBots 登记过的机器人）。注意：群里混入陌生机器人时它也能指挥本机器人，
+   * 只建议在自己人组成的群里打开。
+   */
+  trustAllBots?: boolean;
   /** 同一会话里每分钟最多接收几条机器人发来的消息，默认 6，超出丢弃并记日志 */
   botMaxPerMinute?: number;
   /** 机器人之间最多接力几手，默认 3；到上限后回复不再 @ 机器人 */

@@ -20,6 +20,8 @@ export type FeishuConfig = {
   /** 协作机器人 open_id / app_id：它们 @ 本机器人交接任务时也加思考表情。 */
   peerBotOpenIds?: string[];
   peerBotAppIds?: string[];
+  /** 信任所有机器人：任何机器人 @ 本机器人时也加思考表情。 */
+  trustAllBots?: boolean;
 };
 
 export type FeishuMessage = {

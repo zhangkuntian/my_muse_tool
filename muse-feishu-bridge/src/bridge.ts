@@ -578,7 +578,14 @@ export function createBridge(d: BridgeDeps): Bridge {
     let peerName: string | undefined;
     if (msg.senderType === "bot") {
       // 机器人发来的：必须是登记过的协作机器人、必须 @ 了本机器人、且没超频
-      const peer = findPeer(peers, msg.senderOpenId, msg.senderAppId);
+      let peer = findPeer(peers, msg.senderOpenId, msg.senderAppId);
+      if (!peer && d.config.trustAllBots) {
+        // 信任所有机器人：首次 @ 本机器人时自动登记（名字未知，先用 open_id 占位，
+        // 回复时 ats 用 open_id 也能真正 @ 到它；之后可用 /ids 卡片改名登记）
+        peer = { name: msg.senderOpenId, openId: msg.senderOpenId, ...(msg.senderAppId ? { appId: msg.senderAppId } : {}) };
+        peers.push(peer);
+        log("daemon.peer_auto_trusted", { sender: msg.senderOpenId, appId: msg.senderAppId, chatId: msg.chatId });
+      }
       if (!peer) {
         log("daemon.blocked_bot_not_peer", { sender: msg.senderOpenId, appId: msg.senderAppId, chatId: msg.chatId });
         return;

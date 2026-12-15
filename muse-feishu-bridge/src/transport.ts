@@ -280,6 +280,7 @@ export class FeishuTransport {
 
     const allowed = this.config.allowedOpenIds;
     const isPeer = Boolean(
+      (this.config.trustAllBots && msg.senderType === "bot") ||
       (msg.senderOpenId && this.config.peerBotOpenIds?.includes(msg.senderOpenId)) ||
       (msg.senderAppId && this.config.peerBotAppIds?.includes(msg.senderAppId)),
     );

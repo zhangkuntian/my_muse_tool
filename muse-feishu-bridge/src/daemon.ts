@@ -144,6 +144,7 @@ async function main(): Promise<void> {
             peerBotAppIds: cfg.peerBots.map((p) => p.appId).filter((x): x is string => Boolean(x)),
           }
         : {}),
+      ...(cfg.trustAllBots ? { trustAllBots: true } : {}),
       ...(cfg.proxy ? { proxy: cfg.proxy } : {}),
     },
     async (msg) => {
